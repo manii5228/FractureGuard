@@ -4,19 +4,14 @@ FractureGuard is a university research prototype for detecting possible fracture
 
 Use de-identified images for research and demonstrations. The prototype is for coursework and research use.
 
-## Start here
-
-| I want to… | Go to |
-| --- | --- |
-| See the upload, review, and report workflow | [Demo video](reports/FractureGuard_Milestone_7_Demo.mp4) |
-| Run the website and try a public X-ray pair | [Local demo instructions](reports/M7_VERIFICATION.md) |
-| Read the paper or edit the LaTeX | [Six-page PDF](reports/m8/FractureGuard.pdf) · [LaTeX and figures ZIP](reports/m8/FractureGuard_M8_Source.zip) |
-| Reproduce the reported tables from the saved results | [Paper reproduction guide](reports/m8/REPRODUCE.md) |
-| See the study protocol and milestone record | [Project plan](FRACTUREGUARD_PROJECT_PLAN.md) |
-
 ## Run the website locally
 
-Use Python 3.11. In PowerShell, from the project folder, run:
+Use Python 3.11. A full inference demo also needs the saved model and policy from the project team. Place them at these paths.
+
+- `reports/models/m6/yolo26n_fp32.onnx`
+- `reports/predictions/m4/m4_frozen_triage_policy.json`
+
+The worker checks both file hashes before running inference. Use the following commands in PowerShell from the project folder.
 
 ```powershell
 python -m venv .venv
@@ -26,7 +21,7 @@ python -m fractureguard.web migrate --noinput
 python -m fractureguard.web bootstrap_admin operator
 ```
 
-In two terminals with the same environment active, run the worker in one and the web server in the other:
+Start the worker and the web server in separate terminals with the project environment active.
 
 ```powershell
 python -m fractureguard.web runworker
@@ -36,9 +31,18 @@ python -m fractureguard.web runworker
 python -m fractureguard.web serve --port 8765
 ```
 
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765). Use the administrator account to invite a demo user and a reviewer. The demo user submits two PNGs of the same wrist. The reviewer checks both views, corrects any boxes, enters findings, signs the report, and releases it. The demo user can then download the PDF. The [demo instructions](reports/M7_VERIFICATION.md) list public image pairs and the exact account steps.
+Open the local site and sign in with the administrator account. The walkthrough covers invitations, paired uploads, reviewer sign-off, and PDF release. [Local site](http://127.0.0.1:8765) · [Website walkthrough](reports/M7_VERIFICATION.md)
 
-The worker uses the saved [FP32 ONNX model](reports/models/m6/yolo26n_fp32.onnx) and [frozen triage policy](reports/predictions/m4/m4_frozen_triage_policy.json). You can run the demo without retraining.
+## Test the website
+
+Run the synthetic Django tests with the project environment active. These tests exercise the review and report workflow using generated fixtures.
+
+```powershell
+python -m fractureguard.web check
+python -m fractureguard.web test fractureguard.web --exclude-tag real_model --noinput
+```
+
+The walkthrough also covers browser verification, recording a demo, and testing the worker with local public images. [Verification guide](reports/M7_VERIFICATION.md)
 
 ## Data and training
 
@@ -47,15 +51,13 @@ The worker uses the saved [FP32 ONNX model](reports/models/m6/yolo26n_fp32.onnx)
 | [GRAZPEDWRI-DX](https://doi.org/10.6084/m9.figshare.14825193.v2) | The project uses the public fracture annotations for training, validation, and internal testing. Patients are assigned to one split only. |
 | [FracAtlas](https://doi.org/10.6084/m9.figshare.22363012) | Candidate for external testing. That evaluation is pending independent verification of wrist-compatible labels. |
 
-The frozen split and label tables are in [data/manifests](data/manifests). Original downloads live in `data/raw` and account for about 15.5 GiB of this local workspace. The installed Python environment takes about 1.7 GiB. The training pipeline rebuilds intermediate images under `data/derived` from the original radiographs and frozen manifests.
-
-FractureGuard's [training runner](scripts/run_m2_pipeline.py) prepares the data and configures the runs. It fine-tunes Ultralytics pretrained detectors through the Ultralytics training API. To run the Kaggle workflow, build the bundle and attach it alongside GRAZPEDWRI-DX to the [training notebook](notebooks/kaggle_m2_training.ipynb).
+Obtain the frozen cohort and labels from the project team and place them under `data/manifests`. The bundle builder checks for both files. Attach the resulting bundle and the original 16-bit GRAZPEDWRI-DX images separately in Kaggle. [Training data setup](data/README.md) · [Kaggle notebook](notebooks/kaggle_m2_training.ipynb)
 
 ```powershell
 python scripts/build_kaggle_bundle.py
 ```
 
-The bundle is written to `work/kaggle/fractureguard_m2_bundle.zip`. The notebook explains how to resume stages. The [paper reproduction guide](reports/m8/REPRODUCE.md#training-code-and-model-provenance) documents the differences between the planned protocol, archived runs, and retained checkpoint.
+The [training runner](scripts/run_m2_pipeline.py) prepares the detector inputs and fine-tunes Ultralytics pretrained detectors. The notebook documents the experiment stages and how to resume.
 
 ## Measured results
 
@@ -70,15 +72,16 @@ The bundle is written to `work/kaggle/fractureguard_m2_bundle.zip`. The notebook
 
 The findings come from one dataset and one benchmark CPU. The website workflow was tested locally. Clinical use and external performance remain unevaluated.
 
-## Project layout
+## Project files
 
-| Folder | Contents |
+| Path | Contents |
 | --- | --- |
 | [src/fractureguard](src/fractureguard) | Research pipeline and Django application |
-| [configs](configs), [scripts](scripts), [notebooks](notebooks) | Experiment settings and commands |
-| [data/manifests](data/manifests) | Dataset audit, splits, and labels |
-| [reports](reports) | Saved predictions, model exports, demo, and paper |
-| [tests](tests) | Project tests |
+| [configs](configs), [scripts](scripts), [notebooks](notebooks) | Experiment settings, training, and browser tooling |
+| [reports/M7_VERIFICATION.md](reports/M7_VERIFICATION.md) | Website setup and verification |
+| [FRACTUREGUARD_WEBSITE_REQUIREMENTS.md](FRACTUREGUARD_WEBSITE_REQUIREMENTS.md) | Website scope and acceptance checks |
 
-For development, install `python -m pip install -e ".[dev]"` and run `python -m pytest`. See [LICENSE](LICENSE) for the project license notice and the dataset pages for their terms.
+The local research workspace holds the original images, study manifests, evaluation exports,
+and model artifacts. It also holds the demo recording, the manuscript, and the LaTeX package.
 
+See [LICENSE](LICENSE) for the code license and the dataset repositories for their terms.
