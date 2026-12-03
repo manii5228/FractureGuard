@@ -24,6 +24,8 @@ work/
 data/raw/**
 data/derived/**
 data/cache/**
+data/manifests/**
+data/splits/**
 !data/raw/.gitkeep
 !data/derived/.gitkeep
 !data/cache/.gitkeep
@@ -32,6 +34,15 @@ models/**
 reports/figures/**
 reports/tables/**
 reports/predictions/**
+!reports/predictions/m4/
+!reports/predictions/m4/m4_frozen_triage_policy.json
+reports/models/**
+!reports/models/m6/
+!reports/models/m6/yolo26n_fp32.onnx
+reports/m8/
+reports/fractureguard_m*_evidence_*.zip
+reports/FractureGuard_Milestone_7_Demo.mp4
+/Final Major.pdf
 !reports/figures/.gitkeep
 !reports/tables/.gitkeep
 !reports/predictions/.gitkeep

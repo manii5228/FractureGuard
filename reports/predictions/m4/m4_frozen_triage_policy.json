@@ -1,0 +1,34 @@
+{
+  "status": "frozen_reviewer_only_prototype_policy",
+  "scope": "validation_only",
+  "release_rule": "Every model result, including no_fracture_detected, requires reviewer approval before it may be released to a patient/demo user.",
+  "score_column": "fused_max_score",
+  "calibrator": {
+    "method": "platt_logistic",
+    "coefficient": 9.628239367095041,
+    "intercept": -3.125123689946184,
+    "iterations": 8,
+    "negative_log_likelihood": 138.47930025132686,
+    "l2_penalty": 1e-06
+  },
+  "negative_threshold": 0.10019359204193905,
+  "positive_threshold": 0.853422029109555,
+  "validation_characteristics": {
+    "negative_threshold": 0.10019359204193905,
+    "positive_threshold": 0.853422029109555,
+    "maximum_negative_risk": 0.05,
+    "minimum_positive_precision": 0.98,
+    "studies": 817,
+    "no_fracture_detected_count": 404,
+    "suspected_fracture_count": 350,
+    "uncertain_manual_review_count": 63,
+    "automatic_coverage": 0.9228886168910648,
+    "review_rate": 0.07711138310893513,
+    "negative_false_negative_count": 20,
+    "negative_risk": 0.04950495049504951,
+    "positive_false_positive_count": 7,
+    "positive_precision": 0.98,
+    "accepted_error_count": 27,
+    "accepted_error_rate": 0.03580901856763926
+  }
+}

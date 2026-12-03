@@ -6,9 +6,8 @@ The project recording is available in local workspaces as `reports/FractureGuard
 
 ## Run the local demo
 
-Place the saved FP32 model at `reports/models/m6/yolo26n_fp32.onnx` and the frozen policy
-at `reports/predictions/m4/m4_frozen_triage_policy.json`. Obtain those files from the project
-team if your checkout does not have them. The worker checks both file hashes before inference.
+The repository includes the FP32 model and frozen policy. The worker checks their file
+hashes before inference. [FP32 model](models/m6/yolo26n_fp32.onnx) · [Triage policy](predictions/m4/m4_frozen_triage_policy.json)
 
 Run these commands at the repository root with the project virtual environment active.
 
@@ -55,6 +54,7 @@ The final pass on 25 November 2026 passed five website tests, 44 existing resear
 ```powershell
 python -m fractureguard.web check
 python -m fractureguard.web test fractureguard.web --noinput
+python -m pip install -e ".[dev]"
 python -m pytest
 python -m pip install playwright pip-audit
 python scripts/verify_m7_browser.py

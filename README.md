@@ -6,12 +6,9 @@ Use de-identified images for research and demonstrations. The prototype is for c
 
 ## Run the website locally
 
-Use Python 3.11. A full inference demo also needs the saved model and policy from the project team. Place them at these paths.
+Use Python 3.11. The repository includes the frozen model and triage policy. The worker checks both file hashes before inference. [FP32 model](reports/models/m6/yolo26n_fp32.onnx) · [Triage policy](reports/predictions/m4/m4_frozen_triage_policy.json)
 
-- `reports/models/m6/yolo26n_fp32.onnx`
-- `reports/predictions/m4/m4_frozen_triage_policy.json`
-
-The worker checks both file hashes before running inference. Use the following commands in PowerShell from the project folder.
+Run the following commands in PowerShell from the project folder.
 
 ```powershell
 python -m venv .venv
@@ -33,11 +30,13 @@ python -m fractureguard.web serve --port 8765
 
 Open the local site and sign in with the administrator account. The walkthrough covers invitations, paired uploads, reviewer sign-off, and PDF release. [Local site](http://127.0.0.1:8765) · [Website walkthrough](reports/M7_VERIFICATION.md)
 
-## Test the website
+## Run the tests
 
-Run the synthetic Django tests with the project environment active. These tests exercise the review and report workflow using generated fixtures.
+Install the test extras, then run the research suite and the synthetic website tests from the same project environment.
 
 ```powershell
+python -m pip install -e ".[dev]"
+python -m pytest
 python -m fractureguard.web check
 python -m fractureguard.web test fractureguard.web --exclude-tag real_model --noinput
 ```
@@ -59,6 +58,17 @@ python scripts/build_kaggle_bundle.py
 
 The [training runner](scripts/run_m2_pipeline.py) prepares the detector inputs and fine-tunes Ultralytics pretrained detectors. The notebook documents the experiment stages and how to resume.
 
+## Reproduce the evaluation
+
+The internal evaluation uses the local held-out cohort manifest and PyTorch checkpoint.
+Use the inference script to export detections and the plotting script with the saved
+evaluation outputs. Both scripts document their inputs with `--help`.
+[Evaluation inference](scripts/run_m5_inference.py) · [Evaluation plots](scripts/plot_m5_results.py)
+
+The CPU benchmark also uses local benchmark images and model variants. To rebuild the
+INT8 variant from the published FP32 model, use the quantization script with the local
+calibration inputs. [CPU benchmark](scripts/evaluate_m6_cpu.py) · [Quantization](scripts/quantize_m6.py)
+
 ## Measured results
 
 | Measure | Internal evaluation |
@@ -78,10 +88,11 @@ The findings come from one dataset and one benchmark CPU. The website workflow w
 | --- | --- |
 | [src/fractureguard](src/fractureguard) | Research pipeline and Django application |
 | [configs](configs), [scripts](scripts), [notebooks](notebooks) | Experiment settings, training, and browser tooling |
+| [tests](tests) | Research test suite |
 | [reports/M7_VERIFICATION.md](reports/M7_VERIFICATION.md) | Website setup and verification |
 | [FRACTUREGUARD_WEBSITE_REQUIREMENTS.md](FRACTUREGUARD_WEBSITE_REQUIREMENTS.md) | Website scope and acceptance checks |
 
 The local research workspace holds the original images, study manifests, evaluation exports,
-and model artifacts. It also holds the demo recording, the manuscript, and the LaTeX package.
+PyTorch checkpoint, and INT8 model. It also holds the demo recording, manuscript, and LaTeX package.
 
 See [LICENSE](LICENSE) for the code license and the dataset repositories for their terms.
